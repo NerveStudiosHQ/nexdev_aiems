@@ -50,7 +50,7 @@ local UIPresets = {
 
 function Bridge.Debug(msg, level)
     if not Config or not Config.Debug then return end
-    local prefix = '^3[f-ems]^7'
+    local prefix = '^3[nex_aiems]^7'
     local levelColors = {
         info = '^7',
         success = '^2',

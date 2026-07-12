@@ -46,6 +46,31 @@ local playerCooldowns = {}
     return true, nil
 end
 
+local function reviveViaConfig(source)
+    local systemKey = Config.Ambulance
+    local system = Config.AmbulanceSystems and Config.AmbulanceSystems[systemKey]
+    if not system then
+        Bridge.Debug(string.format("Config.Ambulance '%s' is not defined in Config.AmbulanceSystems", tostring(systemKey)), 'error')
+        return false
+    end
+    if system.type == 'export' then
+        if GetResourceState(system.resource) ~= 'started' then
+            Bridge.Debug(string.format("Ambulance resource '%s' is not started", tostring(system.resource)), 'error')
+            return false
+        end
+        exports[system.resource][system.method](exports[system.resource], source)
+    elseif system.type == 'client_event' then
+        TriggerClientEvent(system.event, source, source)
+    elseif system.type == 'server_event' then
+        TriggerEvent(system.event, source)
+    else
+        Bridge.Debug(string.format("Unknown ambulance system type '%s' for '%s'", tostring(system.type), tostring(systemKey)), 'error')
+        return false
+    end
+    Bridge.Debug(string.format("Revived player %s via ambulance system '%s'", source, systemKey), 'success')
+    return true
+end
+
 local function forceCrutch(source)
     if not Config.Crutch or not Config.Crutch.Enabled then return end
     if GetResourceState('nex_crutchsystem') ~= 'started' then
@@ -94,10 +119,10 @@ RegisterNetEvent('nex_aiems:server:revivePlayer', function()
         Bridge.Debug(string.format("Player %s tried to revive without calling EMS", source), 'warning')
         return
     end
-    exports.wasabi_ambulance:RevivePlayer(source)
+    reviveViaConfig(source)
     forceCrutch(source)
     activeEMSCalls[source] = nil
-    Bridge.Debug(string.format("Player %s was revived by Local EMS via Wasabi", source), 'success')
+    Bridge.Debug(string.format("Player %s was revived by Local EMS", source), 'success')
 end)
 
 RegisterNetEvent('nex_aiems:server:reviveWithWasabi', function()
@@ -106,10 +131,10 @@ RegisterNetEvent('nex_aiems:server:reviveWithWasabi', function()
         Bridge.Debug(string.format("Player %s tried to revive without calling EMS", source), 'warning')
         return
     end
-    exports.wasabi_ambulance:RevivePlayer(source)
+    reviveViaConfig(source)
     forceCrutch(source)
     activeEMSCalls[source] = nil
-    Bridge.Debug(string.format("Player %s was revived by Local EMS via Wasabi", source), 'success')
+    Bridge.Debug(string.format("Player %s was revived by Local EMS", source), 'success')
 end)
 
 AddEventHandler('playerDropped', function(reason)

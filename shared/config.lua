@@ -11,6 +11,38 @@ Config.NPCDespawnTime = 30000
 Config.ReviveAnimDict = 'mini@cpr@char_a@cpr_str'
 Config.ReviveAnimName = 'cpr_pumpchest'
 
+-- Which ambulance/revive system the AI EMS uses to bring a downed player back.
+-- Set Config.Ambulance to one of the keys defined in Config.AmbulanceSystems below,
+-- or add your own entry. Supported handler types:
+--   'export'       -> exports[resource][method](targetId)          (server-side export)
+--   'client_event' -> TriggerClientEvent(event, targetId)          (event fired on the target's client)
+--   'server_event' -> TriggerEvent(event, targetId)                (event fired on the server)
+Config.Ambulance = 'wasabi'
+
+Config.AmbulanceSystems = {
+    wasabi = {
+        type = 'export',
+        resource = 'wasabi_ambulance',
+        method = 'RevivePlayer',
+    },
+    p_ambulancejob = {
+        type = 'client_event',
+        event = 'p_ambulancejob/client/death/revive',
+    },
+    esx_ambulancejob = {
+        type = 'client_event',
+        event = 'esx_ambulancejob:revive',
+    },
+    qb_hospital_revive = {
+        type = 'client_event',
+        event = 'hospital:client:RevivePlayer',
+    },
+    qb_hospital = {
+        type = 'client_event',
+        event = 'hospital:client:Revive',
+    },
+}
+
 -- Force a crutch on the player after being revived (requires nex_crutchsystem)
 Config.Crutch = {
     Enabled = true,
